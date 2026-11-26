@@ -23,3 +23,38 @@ Make sure to write tests in the tests directory.
 """
 
 from datetime import datetime
+
+class SearchResult:
+    """A web search result that can be compared by relevance, then by date."""
+
+    def __init__(self, title: str, url: str, date: datetime, search_term: str):
+        self.title = title
+        self.url = url
+        self.date = date
+        self.search_term = search_term
+
+    def relevance(self) -> int:
+        """Return how many times the search term appears in the title, ignoring case."""
+        title_lower = self.title.lower()
+        term_lower = self.search_term.lower()
+        count = title_lower.count(term_lower)
+        return count
+
+    def __eq__(self, other) -> bool:
+        if not isinstance(other, SearchResult):
+            return NotImplemented
+        if self.relevance() != other.relevance():
+            return False
+        if self.date != other.date:
+            return False
+        return True
+
+    def __lt__(self, other) -> bool:
+        if not isinstance(other, SearchResult):
+            return NotImplemented
+        if self.relevance() != other.relevance():
+            return self.relevance() < other.relevance()
+        return self.date < other.date
+
+    def __repr__(self) -> str:
+        return f"SearchResult({self.title!r}, {self.url!r}, {self.date!r}, {self.search_term!r})"
